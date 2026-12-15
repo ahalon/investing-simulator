@@ -1,0 +1,49 @@
+{% extends "simulator/base.html" %}
+
+{%block title %} {{portfolio.user}} {% endblock %}
+
+{% block content %}
+<h1>{{portfolio}}</h1>
+
+<p><strong>Current balance: {{portfolio.balance}}</strong></p>
+
+
+
+<p><a href="{% url 'simulator:index' %}">&larr; Powrót do listy aktywów</a></p>
+
+
+<h2>Historia transakcji</h2>
+
+    {% if transactions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Typ</th>
+                    <th>Aktywo</th>
+                    <th>Ilość</th>
+                    <th>Cena wykonania</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                    <tr>
+                        <td>{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>{{ tx.get_transaction_type_display|default:tx.transaction_type }}</td>
+                        <td>
+                            <a href="{% url 'simulator:asset_detail' tx.asset.ticker %}">
+                                {{ tx.asset.ticker }} ({{ tx.asset.name }})
+                            </a>
+                        </td>
+                        <td>{{ tx.quantity }}</td>
+                        <td>{{ tx.price_at_execution }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Nie masz jeszcze żadnych transakcji w historii.</p>
+    {% endif %}
+{% endblock %}
+
+

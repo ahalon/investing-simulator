@@ -1,0 +1,10 @@
+{% extends "simulator/base.html" %}
+
+{% block title %} {{asset.ticker}} - {{asset.name}} {%endblock%}
+
+{% block content %}
+    <h1> {{asset.name}} ({{asset.ticker}})</h1>
+    <p><strong>Aktualna cena: {{asset.price}}</strong></p>
+
+    <p><a href="{% url 'simulator:index' %}">&larr; Powrót do listy aktywów</a></p>
+{% endblock %}
