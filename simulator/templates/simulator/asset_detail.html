@@ -6,5 +6,18 @@
     <h1> {{asset.name}} ({{asset.ticker}})</h1>
     <p><strong>Aktualna cena: {{asset.price}}</strong></p>
 
+    {% if user.is_authenticated %}
+        <h2>Buy asset</h2>
+        <form method="post" action="{% url 'simulator:buy_asset' asset.ticker %}">
+            {% csrf_token %}
+            {{form.as_p}}
+            <button type ="submit">Buy</button>
+        </form>
+    {% else %}
+        <p> <a href = "/admin/login/?next={{ request.path }}">Sign In</a></p>
+    {% endif %}
+
+
+
     <p><a href="{% url 'simulator:index' %}">&larr; Powrót do listy aktywów</a></p>
 {% endblock %}
