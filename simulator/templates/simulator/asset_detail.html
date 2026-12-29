@@ -7,12 +7,23 @@
     <p><strong>Aktualna cena: {{asset.price}}</strong></p>
 
     {% if user.is_authenticated %}
+        <p><strong>Posiadana ilość:</strong> {{ owned_quantity }}</p>
+
         <h2>Buy asset</h2>
         <form method="post" action="{% url 'simulator:buy_asset' asset.ticker %}">
             {% csrf_token %}
             {{form.as_p}}
-            <button type ="submit">Buy</button>
+            <button type="submit">Buy</button>
         </form>
+
+        {% if owned_quantity > 0 %}
+            <h2>Sell asset</h2>
+            <form method="post" action="{% url 'simulator:sell_asset' asset.ticker %}">
+                {% csrf_token %}
+                {{form.as_p}}
+                <button type="submit">Sell</button>
+            </form>
+        {% endif %}
     {% else %}
         <p> <a href = "/admin/login/?next={{ request.path }}">Sign In</a></p>
     {% endif %}
