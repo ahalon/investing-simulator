@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,24 +8,31 @@
 <body>
     <header>
         <nav>
-            <a href="{% url 'simulator:index' %}">Lista aktywów</a>
-            <a href="/admin/">Panel admina</a>
-            <a href="{% url 'simulator:portfolio' %}">Portfolio</a>
+            <a href="{% url 'simulator:index' %}">Assets</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'simulator:portfolio' %}">Portfolio</a>
+                <span>Logged in as: <strong>{{ user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'simulator:register' %}">Register</a>
+            {% endif %}
         </nav>
     </header>
 
     <main>
         {% if messages %}
-            <ul class = "messages">
+            <ul class="messages">
                 {% for message in messages %}
-                <li{% if message.tags %} class= "{{message.tags}}" {% endif %}>
-                    {{message}}</li>
-            {% endfor %}
+                    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                        {{ message }}
+                    </li>
+                {% endfor %}
             </ul>
         {% endif %}
-
-
-
 
         {% block content %}
         {% endblock %}

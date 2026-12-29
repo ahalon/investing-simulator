@@ -127,4 +127,8 @@ MAILERS = {
     },
 }
 
-LOGIN_URL = "/admin/login/"
+LOGIN_URL = "login"
+
+LOGIN_REDIRECT_URL = "simulator:portfolio"
+
+LOGOUT_REDIRECT_URL = "simulator:index"

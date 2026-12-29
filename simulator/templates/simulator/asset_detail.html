@@ -1,34 +1,32 @@
 {% extends "simulator/base.html" %}
 
-{% block title %} {{asset.ticker}} - {{asset.name}} {%endblock%}
+{% block title %}{{ asset.ticker }} – {{ asset.name }}{% endblock %}
 
 {% block content %}
-    <h1> {{asset.name}} ({{asset.ticker}})</h1>
-    <p><strong>Aktualna cena: {{asset.price}}</strong></p>
+    <h1>{{ asset.name }} ({{ asset.ticker }})</h1>
+    <p><strong>Current price:</strong> {{ asset.price }}</p>
 
     {% if user.is_authenticated %}
-        <p><strong>Posiadana ilość:</strong> {{ owned_quantity }}</p>
+        <p><strong>You currently own:</strong> {{ owned_quantity }} units</p>
 
-        <h2>Buy asset</h2>
+        <h2>Buy {{ asset.ticker }}</h2>
         <form method="post" action="{% url 'simulator:buy_asset' asset.ticker %}">
             {% csrf_token %}
-            {{form.as_p}}
+            {{ form.as_p }}
             <button type="submit">Buy</button>
         </form>
 
         {% if owned_quantity > 0 %}
-            <h2>Sell asset</h2>
+            <h2>Sell {{ asset.ticker }}</h2>
             <form method="post" action="{% url 'simulator:sell_asset' asset.ticker %}">
                 {% csrf_token %}
-                {{form.as_p}}
+                {{ form.as_p }}
                 <button type="submit">Sell</button>
             </form>
         {% endif %}
     {% else %}
-        <p> <a href = "/admin/login/?next={{ request.path }}">Sign In</a></p>
+        <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to trade this asset.</p>
     {% endif %}
 
-
-
-    <p><a href="{% url 'simulator:index' %}">&larr; Powrót do listy aktywów</a></p>
+    <p><a href="{% url 'simulator:index' %}">&larr; Back to assets list</a></p>
 {% endblock %}

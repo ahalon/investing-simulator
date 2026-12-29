@@ -21,7 +21,7 @@ class Portfolio(models.Model):
         related_name = "portfolio"
     )
 
-    balance = models. DecimalField(max_digits = 20, decimal_places = 4, default = "100000.0000", validators = [MinValueValidator(Decimal('0.00'))] )
+    balance = models. DecimalField(max_digits = 20, decimal_places = 4, default = Decimal("100000.0000"), validators = [MinValueValidator(Decimal('0.00'))] )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def get_asset_quantity(self, asset):

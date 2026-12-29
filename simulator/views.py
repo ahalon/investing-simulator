@@ -6,6 +6,8 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db import transaction
 from decimal import Decimal
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
 
 
 def index(request):
@@ -14,6 +16,23 @@ def index(request):
         "assets": assets,
     }
     return render (request, "simulator/index.html", context)
+
+def register(request):
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"Welcome {user.username}. Your account has been created")
+            return redirect("simulator:portfolio")
+
+    else:
+        form = UserCreationForm()
+
+    context = {"form": form,}
+
+    return render(request, "simulator/register.html", context)
+
 
 def asset_detail(request, ticker):
     asset = get_object_or_404(Asset, ticker=ticker.upper())
