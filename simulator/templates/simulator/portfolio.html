@@ -1,28 +1,59 @@
 {% extends "simulator/base.html" %}
 
-{%block title %} {{portfolio.user}} {% endblock %}
+{% block title %}{{ portfolio.user }} – Portfolio{% endblock %}
 
 {% block content %}
-<h1>{{portfolio}}</h1>
+    <h1>{{ portfolio }}</h1>
 
-<p><strong>Current balance: {{portfolio.balance}}</strong></p>
+    <p>
+        <strong>Current balance:</strong> {{ portfolio.balance }} |
+        <strong>Total portfolio value:</strong> {{ total_value }}
+    </p>
 
+    <h2>Owned Assets</h2>
 
+    {% if holdings %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Ticker</th>
+                    <th>Name</th>
+                    <th>Quantity</th>
+                    <th>Current price</th>
+                    <th>Position value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in holdings %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'simulator:asset_detail' item.asset.ticker %}">
+                                {{ item.asset.ticker }}
+                            </a>
+                        </td>
+                        <td>{{ item.asset.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.asset.price }}</td>
+                        <td>{{ item.value }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You don't own any assets yet.</p>
+    {% endif %}
 
-<p><a href="{% url 'simulator:index' %}">&larr; Powrót do listy aktywów</a></p>
-
-
-<h2>Historia transakcji</h2>
+    <h2>Transaction History</h2>
 
     {% if transactions %}
         <table>
             <thead>
                 <tr>
-                    <th>Data</th>
-                    <th>Typ</th>
-                    <th>Aktywo</th>
-                    <th>Ilość</th>
-                    <th>Cena wykonania</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Asset</th>
+                    <th>Quantity</th>
+                    <th>Execution price</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,8 +73,8 @@
             </tbody>
         </table>
     {% else %}
-        <p>Nie masz jeszcze żadnych transakcji w historii.</p>
+        <p>No transactions in your history yet.</p>
     {% endif %}
+
+    <p><a href="{% url 'simulator:index' %}">&larr; Back to assets list</a></p>
 {% endblock %}
-
-

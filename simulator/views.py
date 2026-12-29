@@ -1,12 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Asset, Portfolio, Transaction
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
 from .forms import BuyAssetForm
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db import transaction
-
+from decimal import Decimal
 
 
 def index(request):
@@ -29,10 +28,16 @@ def asset_detail(request, ticker):
 @login_required
 def portfolio_view(request):
     portfolio, created = Portfolio.objects.get_or_create(user = request.user)
+    holdings = portfolio.get_holdings()
+    holdings_value = sum((item["value"] for item in holdings), Decimal("0"))
     transactions = (Transaction.objects.filter(portfolio=portfolio).select_related("asset").order_by("-created_at"))
+    total_value = portfolio.balance + holdings_value
+
 
     context = {"portfolio": portfolio,
-               "transactions": transactions,}
+               "transactions": transactions,
+               "total_value": total_value,
+               "holdings": holdings,}
 
     return render(request, "simulator/portfolio.html", context)
 

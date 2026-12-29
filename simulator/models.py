@@ -3,7 +3,6 @@ from django.core.validators import MinValueValidator
 from decimal import Decimal
 from django.conf import settings
 
-# Create your models here.
 
 class Asset(models.Model):
     name = models.CharField(max_length=100)
@@ -24,6 +23,45 @@ class Portfolio(models.Model):
 
     balance = models. DecimalField(max_digits = 20, decimal_places = 4, default = "100000.0000", validators = [MinValueValidator(Decimal('0.00'))] )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def get_asset_quantity(self, asset):
+        total = Decimal("0")
+        transactions = self.transactions.filter(asset=asset)
+
+        for tx in transactions:
+            if tx.transaction_type == Transaction.TransactionType.BUY:
+                total += tx.quantity
+            elif tx.transaction_type == Transaction.TransactionType.SELL:
+                total -= tx.quantity
+
+        return total
+
+    def get_holdings(self):
+        holdings_map = {}
+        transactions = self.transactions.select_related("asset")
+
+        for tx in transactions:
+            asset = tx.asset
+
+            if asset not in holdings_map:
+                holdings_map[asset] = Decimal("0")
+
+            if tx.transaction_type == Transaction.TransactionType.BUY:
+                holdings_map[asset] += tx.quantity
+            elif tx.transaction_type == Transaction.TransactionType.SELL:
+                holdings_map[asset] -= tx.quantity
+
+        holdings = []
+        for asset, quantity in holdings_map.items():
+            if quantity > Decimal("0"):
+                holdings.append({
+                    "asset": asset,
+                    "quantity": quantity,
+                    "value": quantity * asset.price,
+                })
+
+        return holdings
+
 
     def __str__(self):
         return f"Portfolio: {self.user.username}"
