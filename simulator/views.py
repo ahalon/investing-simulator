@@ -58,11 +58,19 @@ def portfolio_view(request):
     transactions = (Transaction.objects.filter(portfolio=portfolio).select_related("asset").order_by("-created_at"))
     total_value = portfolio.balance + holdings_value
 
+    initial_balance = Decimal("100000.00")
+    total_pnl = (total_value - initial_balance).quantize(Decimal("0.01"))
+    total_pnl_pct = (total_pnl / initial_balance * Decimal("100")).quantize(Decimal("0.01"))
 
-    context = {"portfolio": portfolio,
-               "transactions": transactions,
-               "total_value": total_value,
-               "holdings": holdings,}
+
+    context = {
+        "portfolio": portfolio,
+        "transactions": transactions,
+        "total_value": total_value,
+        "total_pnl": total_pnl,
+        "total_pnl_pct": total_pnl_pct,
+        "holdings": holdings,
+    }
 
     return render(request, "simulator/portfolio.html", context)
 

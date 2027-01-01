@@ -38,26 +38,57 @@ class Portfolio(models.Model):
 
     def get_holdings(self):
         holdings_map = {}
-        transactions = self.transactions.select_related("asset")
+        transactions = (
+            self.transactions.select_related("asset")
+            .order_by("created_at", "id")
+        )
 
         for tx in transactions:
             asset = tx.asset
-
             if asset not in holdings_map:
-                holdings_map[asset] = Decimal("0")
+                holdings_map[asset] = {
+                    "quantity": Decimal("0"),
+                    "cost_basis": Decimal("0"),
+                }
 
-            if tx.transaction_type == Transaction.TransactionType.BUY:
-                holdings_map[asset] += tx.quantity
-            elif tx.transaction_type == Transaction.TransactionType.SELL:
-                holdings_map[asset] -= tx.quantity
+            entry = holdings_map[asset]
+
+            if tx.transaction_type == "BUY":
+                entry["quantity"] += tx.quantity
+                entry["cost_basis"] += tx.quantity * tx.price_at_execution
+            elif tx.transaction_type == "SELL":
+                if entry["quantity"] > Decimal("0"):
+                    avg_price = entry["cost_basis"] / entry["quantity"]
+                    entry["cost_basis"] -= tx.quantity * avg_price
+                    entry["quantity"] -= tx.quantity
+
+                # Zabezpieczenie przed mikroskopijnymi resztkami po dzieleniu przy sprzedaży 100% pozycji
+                if entry["quantity"] <= Decimal("0"):
+                    entry["quantity"] = Decimal("0")
+                    entry["cost_basis"] = Decimal("0")
 
         holdings = []
-        for asset, quantity in holdings_map.items():
+        for asset, entry in holdings_map.items():
+            quantity = entry["quantity"]
+            cost_basis = entry["cost_basis"]
+
             if quantity > Decimal("0"):
+                value = quantity * asset.price
+                avg_buy_price = (cost_basis / quantity).quantize(Decimal("0.0001"))
+                profit_loss = (value - cost_basis).quantize(Decimal("0.01"))
+                profit_loss_pct = (
+                    (profit_loss / cost_basis * Decimal("100")).quantize(Decimal("0.01"))
+                    if cost_basis > Decimal("0")
+                    else Decimal("0.00")
+                )
+
                 holdings.append({
                     "asset": asset,
                     "quantity": quantity,
-                    "value": quantity * asset.price,
+                    "value": value.quantize(Decimal("0.01")),
+                    "avg_buy_price": avg_buy_price,
+                    "profit_loss": profit_loss,
+                    "profit_loss_pct": profit_loss_pct,
                 })
 
         return holdings
